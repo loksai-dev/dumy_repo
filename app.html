@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FIRST READ War Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE work: a pro coaching console, dense and exact, matching the landing page
+   IDEA an analyst's war-room screen: a tactical board with tells pinned on it and a replay clock beside it
+   PICTURE the live schematic map: utility appears as the replay clock runs, tell zones glow, the read locks
+   COLOUR Charcoal #242329 ground, Mist #8ECFD4 for utility and structure, Copper #DF855D only for a real read and actions
+   TYPE Instrument Serif display + Inter text with tabular figures
+   LAYOUT laptop: slim header, then side | map | replay; 720px: map + replay, side below; phone: title, map, replay, panels */
+:root{color-scheme:dark;--bg:#242329;--p1:#2B2A31;--p2:#34333B;--line:#3E3D45;--ink:#ECEAE6;--ink2:#B3B0AA;--ink3:#8E8B86;--lime:#DF855D;--on-lime:#231915;--mist:#8ECFD4;--mono:'Inter',Arial,sans-serif;--disp:'Instrument Serif',Georgia,serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Inter',Arial,sans-serif;overflow-x:clip}
+a{color:var(--ink)}
+h1,h2{font-family:var(--disp);font-weight:400;margin:0;letter-spacing:-.01em;line-height:1.02;text-wrap:balance}
+h3{font-family:'Inter',Arial,sans-serif;font-weight:600;margin:0;line-height:1.25}
+h1{font-size:clamp(40px,5vw,64px)}
+h1 em{font-style:italic;color:var(--mist)}
+h2{font-size:clamp(28px,3vw,40px)}
+h3{font-size:18px;letter-spacing:-.01em}
+p{margin:0}
+.wrap{max-width:1320px;margin:0 auto;padding-inline:max(3vw,16px)}
+.band{padding-block:clamp(36px,5vw,72px)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--ink2)}
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:24px;min-height:60px;flex-wrap:wrap}
+.brand{font-size:14px;font-weight:600;letter-spacing:.2em;text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand i{width:9px;height:9px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime);display:inline-block}
+.nav nav{display:flex;gap:20px;flex-wrap:wrap;margin-left:auto}
+.nav nav a{color:var(--ink2);text-decoration:none;font-size:15px;padding:8px 0}
+.nav nav a:hover{color:var(--ink)}
+.pill{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--ink2);white-space:nowrap}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;padding-block:28px 20px}
+.head p{color:var(--ink2);max-width:58ch;margin-top:12px;font-size:17px}
+.ctrls{display:flex;gap:12px;flex-wrap:wrap}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink2)}
+select,button{font:inherit;font-size:16px;color:var(--ink);background:var(--p2);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 14px}
+select{padding-left:18px;padding-right:40px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 50%),linear-gradient(135deg,var(--ink2) 50%,transparent 50%);background-position:calc(100% - 18px) 19px,calc(100% - 13px) 19px;background-size:5px 5px;background-repeat:no-repeat}
+button{cursor:pointer;font-weight:500;white-space:nowrap}
+button:hover{border-color:var(--ink3)}
+button:focus-visible,select:focus-visible,input:focus-visible,.tell:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.btn-l{background:var(--lime);color:var(--on-lime);border-color:var(--lime);font-weight:600}
+.btn-l:hover{filter:brightness(1.06);border-color:var(--lime)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.room{display:grid;grid-template-columns:280px minmax(0,1fr) 352px;grid-template-areas:"side map replay" "side tells replay";grid-template-rows:auto 1fr;gap:16px;padding-bottom:16px}
+.panel{background:var(--p1);border:1px solid var(--line);border-radius:16px;padding:20px}
+.side{grid-area:side;display:flex;flex-direction:column;gap:20px}
+.mapbox{grid-area:map;padding:0;overflow:hidden;display:flex;flex-direction:column}
+.tells{grid-area:tells;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.replay{grid-area:replay;display:flex;flex-direction:column;gap:16px}
+.k{font-size:13px;color:var(--ink2)}
+.stat{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding-block:6px;border-bottom:1px solid var(--line)}
+.stat b{font-family:var(--mono);font-weight:500}
+.split{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.bar{display:grid;grid-template-columns:28px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:14px}
+.bar span.t{height:10px;border-radius:5px;background:var(--p2);overflow:hidden}
+.bar span.t i{display:block;height:100%;background:var(--ink2);border-radius:5px;transition:width .5s ease}
+.bar.top span.t i{background:var(--lime)}
+#prior .bar.top span.t i{background:var(--mist)}
+.bar em{font-style:normal;font-family:var(--mono);text-align:right;color:var(--ink2)}
+.badge{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--p2)}
+.badge h3{margin:4px 0 6px}
+.badge p{font-size:14px;color:var(--ink2)}
+.fig{position:relative;min-height:170px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:var(--mono);font-size:12px;fill:var(--ink2);paint-order:stroke;stroke:var(--p1);stroke-width:4px}
+.mapt{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink2)}
+.legend span{display:flex;align-items:center;gap:6px}
+.map{position:relative;aspect-ratio:1000/640;width:100%}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.ml{position:absolute;transform:translate(-50%,-50%);font-size:13px;color:var(--ink2);white-space:nowrap;pointer-events:none}
+.ml.site{font-family:var(--disp);font-size:clamp(18px,2vw,26px);color:var(--ink)}
+.tell{text-align:left;display:flex;flex-direction:column;gap:10px;background:var(--p1);border:1px solid var(--line);border-radius:16px;padding:18px;min-height:0;font-weight:400}
+.tell.on{border-color:var(--lime);box-shadow:inset 0 0 0 1px var(--lime)}
+.tell .row{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:14px;color:var(--ink2)}
+.tell .big{font-family:var(--disp);font-size:44px;font-weight:400;line-height:1;color:var(--ink);white-space:nowrap}
+.tell .big small{font-size:14px;color:var(--ink2);font-weight:500}
+.lift{font-family:var(--mono);font-size:13px;color:var(--lime);white-space:nowrap}
+.misslink{margin-top:auto;padding-top:6px;font-size:14px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.read{border-radius:14px;padding:16px;background:var(--p2);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px;transition:background .3s,border-color .3s}
+.read.live{background:var(--lime);border-color:var(--lime);color:var(--on-lime)}
+.read.live .k,.read.live .muted{color:#5A2E1C}
+.read .v{font-family:var(--disp);font-size:38px;line-height:1}
+.clock{display:flex;align-items:center;gap:12px}
+.clock .mono{font-size:22px;min-width:5.2ch}
+input[type=range]{flex:1;appearance:none;height:44px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ink2) var(--pct,0%),var(--line) var(--pct,0%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--ink2)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border-radius:50%;background:var(--ink);margin-top:-8px;border:3px solid var(--bg)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--ink);border:3px solid var(--bg)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btns button{flex:1 1 0;padding:0 10px}
+.rounds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rounds button{border-radius:12px;padding:0 6px;font-family:var(--mono);font-size:14px}
+.rounds button.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.rounds button.ok::after{content:" ✓";color:var(--lime)}
+.rounds button.on.ok::after{color:var(--bg)}
+.log{list-style:none;margin:0;padding:0;font-size:14px;max-height:150px;overflow:auto;border-top:1px solid var(--line)}
+.log li{display:grid;grid-template-columns:4.5ch minmax(0,1fr);gap:10px;padding:6px 0;border-bottom:1px solid var(--line);color:var(--ink2)}
+.log li b{font-family:var(--mono);font-weight:500;color:var(--ink)}
+.score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.score div{background:var(--p2);border-radius:12px;padding:10px 12px}
+.score b{display:block;font-family:var(--mono);font-size:20px}
+.score span{font-size:13px;color:var(--ink2)}
+.result{font-size:14px;border-left:3px solid var(--lime);padding-left:10px}
+.result.bad{border-left-color:var(--ink3)}
+.note{font-size:13px;color:var(--ink3)}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:32px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.steps div{padding:22px;border-right:1px solid var(--line);background:var(--p1);display:flex;flex-direction:column;gap:8px}
+.steps div:last-child{border-right:0}
+.steps div.hot{background:var(--lime);color:var(--on-lime)}
+
+.steps .n{font-family:var(--mono);font-size:13px;color:var(--ink3)}
+
+.steps p{font-size:15px;color:var(--ink2)}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:start}
+.two>div>p{color:var(--ink2);margin-top:14px;max-width:52ch}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:500;color:var(--ink2);font-size:13px;padding:10px 12px 10px 0;border-bottom:1px solid var(--ink3)}
+td{padding:12px 12px 12px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink2)}
+td:first-child{color:var(--ink);font-weight:500}
+td.n,th.n{text-align:right;font-family:var(--mono);white-space:nowrap}
+tr.us td{color:var(--ink)}
+tr.us td:first-child{color:var(--lime)}
+.rules{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:0}
+.rules li{padding:12px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,15ch) minmax(0,1fr);gap:16px;font-size:15px;color:var(--ink2)}
+.rules li b{color:var(--ink);font-weight:600}
+footer{border-top:1px solid var(--line)}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;padding-block:32px;font-size:14px;color:var(--ink2)}
+dialog{background:var(--p1);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:24px;width:min(720px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(10,10,12,.7)}
+dialog pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;font:14px/1.6 var(--mono);white-space:pre-wrap;max-height:56vh;overflow:auto;margin:16px 0}
+dialog ul{padding-left:20px;color:var(--ink2);margin:12px 0}
+dialog li{margin-bottom:8px}
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+@media(max-width:1180px){.room{grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"map replay" "tells tells" "side side"}.side{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.steps div{border-bottom:1px solid var(--line)}.two{grid-template-columns:minmax(0,1fr);gap:24px}}
+@media(max-width:760px){.room{grid-template-columns:minmax(0,1fr);grid-template-areas:"map" "replay" "tells" "side"}.tells{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:minmax(0,1fr)}.head{grid-template-columns:minmax(0,1fr)}.nav nav{display:none}}
+@media(max-width:420px){.ml:not(.site){display:none}}
+@media(max-width:600px){.steps{grid-template-columns:minmax(0,1fr)}.rules li{grid-template-columns:minmax(0,1fr);gap:4px}table{font-size:13px}th,td{padding:8px 6px 8px 0}.ml{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap">
+<a class="brand" href="index.html"><i></i>FIRST READ</a>
+<nav aria-label="Site"><a href="index.html">Overview</a><a href="index.html#how">How it works</a><a href="index.html#proof">Proof</a></nav>
+<span class="pill">Demo · sample data</span>
+</div></header>
+
+<main id="top">
+<section class="wrap" id="room">
+<div class="head">
+<div>
+<h1>The war <em>room.</em></h1>
+<p>Pick an opponent. Read the tells, check their misses, then run a blind replay and lock a read before the reveal.</p>
+</div>
+<div class="ctrls">
+<label class="f" for="team">Opponent<select id="team"></select></label>
+<label class="f" for="mapsel">Map<select id="mapsel"><option>Demo map · 3 sites</option></select></label>
+<label class="f" for="exp">&nbsp;<button id="exp" class="btn-l" type="button">Export brief</button></label>
+</div>
+</div>
+
+<div class="room">
+<aside class="side panel" aria-label="Opponent and map">
+<div>
+<div class="k">Attack rounds on this map</div>
+<div class="stat"><span>Held-out sample</span><b id="sN"></b></div>
+<div class="stat"><span>End without a plant</span><b id="sNP"></b></div>
+<div class="k" style="margin-top:14px">Usual site split, if they plant</div>
+<div class="split" id="prior"></div>
+</div>
+<div class="badge" id="badge"></div>
+<div>
+<div class="k">Readability over the round</div>
+<div class="fig" id="curve" aria-label="Readability curve: skill over the opponent's usual split, by second"><svg id="curveSvg" role="img"></svg></div>
+<p class="note">Skill over the opponent’s own site split. Band is the 95% interval; the dashed line is the bar for a real read.</p>
+</div>
+<div><div class="k">Blind Replay score, locked at 20s</div><div id="score"></div></div>
+</aside>
+
+<div class="mapbox panel">
+<div class="mapt">
+<h3 id="mapTitle">Demo map</h3>
+<div class="legend"><span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="#8ECFD4" fill-opacity=".45"/></svg>Smoke</span><span><svg width="14" height="14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" transform="rotate(45 7 7)" fill="none" stroke="#8ECFD4" stroke-width="2"/></svg>Recon</span><span><svg width="14" height="14" aria-hidden="true"><path d="M7 1L9 5L13 7L9 9L7 13L5 9L1 7L5 5Z" fill="#ECEAE6"/></svg>Flash</span><span><svg width="14" height="14" aria-hidden="true"><path d="M2 2L12 12M12 2L2 12" stroke="#ECEAE6" stroke-width="2.5"/></svg>First kill</span></div>
+</div>
+<div class="map" id="map"><svg id="mapSvg" viewBox="0 0 1000 640" role="img" aria-label="Schematic map with three sites, three attacking lanes and the utility cast so far"></svg><div id="mapLabels"></div></div>
+</div>
+
+<div class="tells" id="tells" aria-label="Validated tells"></div>
+
+<section class="replay panel" aria-label="Blind replay">
+<div><h3>Blind Replay</h3><p class="k" style="margin-top:4px">Unseen rounds. Scrub, lock a read, then reveal.</p></div>
+<div class="rounds" id="rounds" role="group" aria-label="Held-out rounds"></div>
+<div class="read" id="read" aria-live="polite"></div>
+<div class="split" id="probs"></div>
+<div class="clock"><span class="mono" id="tLabel">0.0s</span><input id="t" type="range" min="0" max="35" step="0.5" value="0" aria-label="Round time in seconds"></div>
+<div class="btns"><button id="play" type="button">Play</button><button id="lock" type="button" class="btn-l">Lock read</button><button id="reveal" type="button">Reveal</button></div>
+<div id="res"></div>
+<ul class="log" id="log" aria-label="Events so far"></ul>
+</section>
+</div>
+<p class="note">All teams, rounds and figures here are sample data for the demo. The map is a schematic, not a game map.</p>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+<span><b style="color:var(--ink)">FIRST READ</b> · Cloud9 x JetBrains Sky’s the Limit 2026 · Category 1</span>
+<span><a href="index.html">Back to overview</a> · Demo with sample data</span>
+</div></footer>
+
+<dialog id="dlg" aria-labelledby="dlgT">
+<div class="dhead"><h3 id="dlgT">Brief</h3><button type="button" id="dlgX" aria-label="Close">Close</button></div>
+<div id="dlgB"></div>
+<div class="btns" id="dlgF"></div>
+</dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const SITES=['A','B','C'];
+const LANE={A:{name:'A Main',site:'A',pts:[[430,565],[175,470],[175,215]]},M:{name:'Mid',site:'B',pts:[[500,545],[500,300],[500,195]]},C:{name:'C Long',site:'C',pts:[[570,565],[825,470],[825,215]]}};
+const SITEBOX={A:[60,50,230,165],B:[385,40,230,155],C:[710,50,230,165]};
+const KIND={smoke:'Smoke',recon:'Recon',flash:'Flash',kill:'First kill'};
+const W8={smoke:.5,recon:.42,flash:.38,kill:.8};
+
+const TEAMS=[
+{id:'halcyon',name:'Halcyon',prior:{A:.38,B:.27,C:.35},np:.22,commit:11,fake:.15,sharp:1.25,
+ badge:['Early-commit team','Defenders can react to the tell.'],
+ tig:[0,.01,.05,.11,.17,.22,.27,.30],
+ tells:[{name:'Smoke + recon into A Main',when:'before 15s',site:'A',lane:'A',fired:12,hits:9,base:.38,ci:'+12 to +58',miss:['R07 · faked A, hit C at 24s','R15 · stalled in A Main, no plant','R22 · split to B through Mid']},
+  {name:'Early C Long first kill',when:'before 12s',site:'C',lane:'C',fired:9,hits:7,base:.35,ci:'+8 to +62',miss:['R03 · rotated to B after the pick','R18 · saved, no plant']},
+  {name:'No Mid utility by 15s',when:'by 15s',site:'A',lane:'A',fired:14,hits:8,base:.38,ci:'−6 to +44',miss:['R02 · hit C','R09 · hit C','R11 · no plant','R19 · hit B','R24 · hit C','R26 · hit C']}]},
+{id:'redline',name:'Redline',prior:{A:.31,B:.33,C:.36},np:.26,commit:19,fake:.25,sharp:1.05,
+ badge:['Mid-round pivot team','Defaults first, then a late commit.'],
+ tig:[0,0,.01,.03,.06,.11,.17,.22],
+ tells:[{name:'Second-wave smokes in Mid',when:'18–24s',site:'B',lane:'M',fired:11,hits:7,base:.33,ci:'+4 to +56',miss:['R05 · Mid fake, hit A','R12 · lurk won C, no plant','R20 · hit C late','R27 · no plant']},
+  {name:'Recon + flash into C Long',when:'after 20s',site:'C',lane:'C',fired:10,hits:7,base:.36,ci:'+6 to +60',miss:['R08 · hit B','R14 · hit B','R23 · no plant']},
+  {name:'Early A Main pick',when:'before 15s',site:'A',lane:'A',fired:6,hits:3,base:.31,ci:'−22 to +52',miss:['R01 · hit C','R16 · hit B','R21 · no plant']}]},
+{id:'northgate',name:'Northgate',prior:{A:.35,B:.30,C:.35},np:.31,commit:27,fake:.3,sharp:.9,
+ badge:['Disciplined defaults','Don’t stack early on a guess.'],
+ tig:[0,0,0,.01,.01,.03,.05,.09],
+ tells:[{name:'Full execute utility in A Main',when:'after 26s',site:'A',lane:'A',fired:9,hits:6,base:.35,ci:'+2 to +58',miss:['R04 · faked A, hit B','R13 · retaken, no plant','R25 · hit C']},
+  {name:'Double smoke on C Long',when:'after 25s',site:'C',lane:'C',fired:8,hits:5,base:.35,ci:'−4 to +58',miss:['R06 · hit A','R17 · hit B','R28 · no plant']},
+  {name:'Mid control by 20s',when:'by 20s',site:'B',lane:'M',fired:7,hits:3,base:.30,ci:'−20 to +46',miss:['R10 · hit A','R14 · hit C','R22 · hit A','R29 · no plant']}]}
+];
+
+const rng=seed=>()=>(seed=seed*16807%2147483647)/2147483647;
+const pick=(r,p)=>{let x=r(),c=0;for(const s of SITES){c+=p[s];if(x<=c)return s}return 'C'};
+const laneOf={A:'A',B:'M',C:'C'};
+function gen(tm,seed){const r=rng(seed),out=[];
+ for(let i=0;i<8;i++){const tgt=pick(r,tm.prior),fake=r()<tm.fake,none=r()<tm.np,ct=Math.max(6,tm.commit+(r()*6-3)),ev=[];
+  ev.push({t:2+r()*3,lane:'A',f:.28,k:'recon'},{t:3+r()*3,lane:'C',f:.3,k:'recon'},{t:5+r()*3,lane:'M',f:.38,k:'smoke'});
+  const L=laneOf[tgt];let pt;
+  if(fake){const others=['A','M','C'].filter(x=>x!==L),fl=others[Math.floor(r()*2)];
+   ev.push({t:ct,lane:fl,f:.72,k:'smoke'},{t:ct+1.5,lane:fl,f:.66,k:'flash'},{t:ct+9,lane:L,f:.8,k:'smoke'},{t:ct+9.5,lane:L,f:.74,k:'recon'},{t:ct+11,lane:L,f:.86,k:'flash'},{t:ct+12,lane:L,f:.92,k:'kill'});pt=ct+19}
+  else{ev.push({t:ct,lane:L,f:.76,k:'smoke'},{t:ct+.8,lane:L,f:.7,k:'recon'},{t:ct+2.5,lane:L,f:.84,k:'flash'},{t:ct+4.5,lane:L,f:.92,k:'kill'});pt=ct+12}
+  ev.sort((a,b)=>a.t-b.t);ev.forEach(e=>e.t=Math.round(e.t*2)/2);
+  out.push({id:'H'+(i+1),tgt,fake,none,ev,plant:none?null:Math.round(pt*2)/2,out:none?'none':tgt})}
+ return out}
+TEAMS.forEach((tm,i)=>tm.rounds=gen(tm,1234+i*97));
+
+function model(tm,rd,T){const lg={};SITES.forEach(s=>lg[s]=Math.log(tm.prior[s]));
+ const seen=rd.ev.filter(e=>e.t<=T);
+ for(const e of seen){const s=LANE[e.lane].site;lg[s]+=W8[e.k]*e.f*tm.sharp*(e.lane==='M'?.9:1)}
+ for(const a of seen)for(const b of seen)if(a.k==='smoke'&&b.k==='recon'&&a.lane===b.lane&&Math.abs(a.t-b.t)<=4)lg[LANE[a.lane].site]+=.45;
+ const m=Math.max(...SITES.map(s=>lg[s])),ex=SITES.map(s=>Math.exp(lg[s]-m)),z=ex.reduce((a,b)=>a+b,0),p={};
+ SITES.forEach((s,i)=>p[s]=ex[i]/z);
+ const top=SITES.reduce((a,b)=>p[a]>=p[b]?a:b),pm=Math.max(...SITES.map(s=>tm.prior[s]));
+ const read=p[top]>=.6&&p[top]-pm>=.12;return{p,top,read,seen}}
+
+const st={team:TEAMS[0],ri:0,T:0,lock:null,shown:false,tell:null,playing:null,done:{}};
+const fmt=x=>Math.round(x*100)+'%';
+const sel=$('team');sel.innerHTML=TEAMS.map(t=>`<option value="${t.id}">${t.name} (sample)</option>`).join('');
+
+const lerp=(pts,f)=>{const seg=f<.5?0:1,u=f<.5?f/.5:(f-.5)/.5,[a,b]=[pts[seg],pts[seg+1]];return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]};
+const jit=(e,i)=>{const r=rng(Math.floor(e.t*100)+i*31+7);return[(r()-.5)*44,(r()-.5)*30]};
+function mark(e,i,ghost){const[x0,y0]=lerp(LANE[e.lane].pts,e.f),[dx,dy]=jit(e,i),x=x0+dx,y=y0+dy,op=ghost?' opacity=".35"':'';
+ if(e.k==='smoke')return`<circle cx="${x}" cy="${y}" r="26" fill="#8ECFD4" fill-opacity=".28" stroke="#8ECFD4" stroke-opacity=".6"${op}/>`;
+ if(e.k==='recon')return`<rect x="${x-11}" y="${y-11}" width="22" height="22" transform="rotate(45 ${x} ${y})" fill="none" stroke="#8ECFD4" stroke-width="4"${op}/>`;
+ if(e.k==='flash')return`<path d="M${x} ${y-16}L${x+5} ${y-5}L${x+16} ${y}L${x+5} ${y+5}L${x} ${y+16}L${x-5} ${y+5}L${x-16} ${y}L${x-5} ${y-5}Z" fill="#ECEAE6"${op}/>`;
+ return`<path d="M${x-12} ${y-12}L${x+12} ${y+12}M${x+12} ${y-12}L${x-12} ${y+12}" stroke="#ECEAE6" stroke-width="6" stroke-linecap="round"${op}/>`}
+function drawMap(){const tm=st.team,rd=tm.rounds[st.ri],m=model(tm,rd,st.T),tl=st.tell!=null?tm.tells[st.tell]:null;
+ const poly=p=>p.map(q=>q.join(',')).join(' ');
+ let s=`<rect width="1000" height="640" fill="#2B2A31"/>`;
+ s+=`<g fill="none" stroke-linecap="round" stroke-linejoin="round">`;
+ for(const k in LANE){const on=tl&&tl.lane===k;s+=`<polyline points="${poly(LANE[k].pts)}" stroke="${on?'#DF855D':'#38373F'}" stroke-opacity="${on?.28:1}" stroke-width="96"/>`;s+=`<polyline points="${poly(LANE[k].pts)}" stroke="${on?'#DF855D':'#4A4951'}" stroke-width="2" stroke-dasharray="${on?'0':'6 10'}"/>`}
+ s+=`<path d="M290 120H385M615 120H710" stroke="#38373F" stroke-width="44"/></g>`;
+ for(const k of SITES){const[x,y,w,h]=SITEBOX[k],hot=(m.read&&m.top===k)||(st.shown&&rd.out===k);
+  s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="${hot?'#DF855D':'#34333B'}" fill-opacity="${hot?.16:1}" stroke="${hot?'#DF855D':'#5A5961'}" stroke-width="${hot?3:1.5}"/>`;
+  s+=`<rect x="${x+w/2-30}" y="${y+h*.72-30}" width="60" height="60" rx="10" fill="none" stroke="#5A5961" stroke-dasharray="4 6"/>`}
+ s+=`<rect x="395" y="560" width="210" height="64" rx="14" fill="#34333B" stroke="#5A5961"/>`;
+ const evs=st.shown?rd.ev:m.seen;s+=evs.map((e,i)=>mark(e,i,st.shown&&e.t>st.T)).join('');
+ if(st.shown&&rd.plant!=null){const[x,y,w,h]=SITEBOX[rd.out];s+=`<circle cx="${x+w/2}" cy="${y+h*.72}" r="18" fill="#DF855D"/><circle cx="${x+w/2}" cy="${y+h*.72}" r="30" fill="none" stroke="#DF855D" stroke-width="2"/>`}
+ $('mapSvg').innerHTML=s;
+ const L=[['A site',17.5,16.5,1],['B site',50,15,1],['C site',82.5,16.5,1],['A Main',10,62,0],['Mid',56.5,58,0],['C Long',90,62,0],['Attack spawn',50,92.5,0]];
+ $('mapLabels').innerHTML=L.map(([t,x,y,big])=>`<span class="ml${big?' site':''}" style="left:${x}%;top:${y}%">${t}</span>`).join('');
+ $('mapTitle').textContent=`${tm.name} attacking · round ${rd.id} · ${st.T.toFixed(1)}s`}
+
+function bars(el,p,hi,np){el.innerHTML=SITES.map(s=>`<div class="bar${s===hi?' top':''}"><b>${s}</b><span class="t"><i style="width:${p[s]*100}%"></i></span><em>${fmt(p[s])}</em></div>`).join('')}
+
+function drawSide(){const tm=st.team,top=SITES.reduce((a,b)=>tm.prior[a]>=tm.prior[b]?a:b);
+ $('sN').textContent=tm.rounds.length*7+' rounds';$('sNP').textContent=fmt(tm.np);bars($('prior'),tm.prior,top);
+ const rt=readTime(tm);$('badge').innerHTML=`<div class="k">Pacing badge</div><h3>${tm.badge[0]}</h3><p>${rt==null?'No reliable read inside 35s.':`Reads by about ${rt}s.`} ${tm.badge[1]}</p>`;
+ drawCurve()}
+const TS=[0,5,10,15,20,25,30,35];
+function readTime(tm){for(let i=0;i<TS.length;i++)if(tm.tig[i]-.03>.03)return TS[i];return null}
+function drawCurve(){const s=$('curveSvg'),tm=st.team,Wd=s.clientWidth,H=s.clientHeight;if(!Wd)return;
+ const ml=34,mr=10,mt=12,mb=24,X=t=>ml+(Wd-ml-mr)*t/35,Y=v=>mt+(H-mt-mb)*(1-v/.35);
+ const up=tm.tig.map((v,i)=>[X(TS[i]),Y(Math.min(.35,v+.03))]),lo=tm.tig.map((v,i)=>[X(TS[i]),Y(Math.max(0,v-.03))]).reverse();
+ const rt=readTime(tm);let g='';
+ [0,.1,.2,.3].forEach(v=>g+=`<line x1="${ml}" x2="${Wd-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#3E3D45"/><text x="${ml-6}" y="${Y(v)+4}" text-anchor="end">${v.toFixed(1)}</text>`);
+ g+=`<line x1="${ml}" x2="${Wd-mr}" y1="${Y(.06)}" y2="${Y(.06)}" stroke="#8E8B86" stroke-dasharray="4 4"/>`;
+ g+=`<polygon points="${up.concat(lo).map(p=>p.join(',')).join(' ')}" fill="#DF855D" fill-opacity=".14"/>`;
+ g+=`<polyline points="${tm.tig.map((v,i)=>X(TS[i])+','+Y(v)).join(' ')}" fill="none" stroke="#DF855D" stroke-width="2.5"/>`;
+ g+=`<line x1="${X(st.T)}" x2="${X(st.T)}" y1="${mt}" y2="${H-mb}" stroke="#ECEAE6" stroke-opacity=".5"/>`;
+ if(rt!=null){g+=`<circle cx="${X(rt)}" cy="${Y(tm.tig[TS.indexOf(rt)])}" r="5" fill="#DF855D"/>`}
+ (Wd<240?[0,35]:[0,10,20,30]).forEach(t=>g+=`<text x="${X(t)}" y="${H-6}" text-anchor="middle">${t}s</text>`);
+ s.innerHTML=g}
+const ro=new ResizeObserver(drawCurve);ro.observe($('curveSvg'));
+
+function drawTells(){const tm=st.team;$('tells').innerHTML=tm.tells.map((t,i)=>{const r=t.hits/t.fired,lift=Math.round((r-t.base)*100);
+ return`<div class="tell${st.tell===i?' on':''}" role="button" tabindex="0" data-i="${i}" aria-pressed="${st.tell===i}">
+ <div class="row"><span>${LANE[t.lane].name} · ${t.when}</span><span class="lift">${lift>=0?'+':''}${lift} pts</span></div>
+ <h3>${t.name}</h3>
+ <div class="big">${t.hits}/${t.fired} <small>went ${t.site}</small></div>
+ <div class="row"><span>Normal ${t.site} rate ${fmt(t.base)}</span></div>
+ <div class="row"><span>95% interval ${t.ci} pts</span></div>
+ <span class="misslink" data-m="${i}">Show ${t.fired-t.hits} misses</span></div>`}).join('')}
+
+function drawReplay(){const tm=st.team,rd=tm.rounds[st.ri],m=model(tm,rd,st.T);
+ $('rounds').innerHTML=tm.rounds.map((r,i)=>`<button type="button" class="${i===st.ri?'on':''}${st.done[tm.id+i]?' ok':''}" data-r="${i}" aria-pressed="${i===st.ri}">${r.id}</button>`).join('');
+ const rd2=$('read');rd2.className='read'+(m.read?' live':'');
+ rd2.innerHTML=m.read?`<span class="k">Read at ${st.T.toFixed(1)}s</span><span class="v">Site ${m.top} · ${fmt(m.p[m.top])}</span><span class="muted">Moved ${Math.round((m.p[m.top]-tm.prior[m.top])*100)} pts above their usual ${m.top} rate</span>`
+  :`<span class="k">${st.T.toFixed(1)}s</span><span class="v">No read yet</span><span class="muted">Evidence is too close to their usual split to call.</span>`;
+ bars($('probs'),m.p,m.read?m.top:null);
+ const t=$('t');t.value=st.T;t.style.setProperty('--pct',(st.T/35*100)+'%');$('tLabel').textContent=st.T.toFixed(1)+'s';
+ const evs=st.shown?rd.ev:m.seen;
+ $('log').innerHTML=evs.length?evs.map(e=>`<li style="${e.t>st.T?'opacity:.5':''}"><b>${e.t.toFixed(1)}</b><span>${KIND[e.k]} · ${LANE[e.lane].name}</span></li>`).join('')+(st.shown?`<li><b>${rd.plant!=null?rd.plant.toFixed(1):'—'}</b><span>${rd.plant!=null?'Spike planted on '+rd.out:'Round ended with no plant'}</span></li>`:''):'<li><b>—</b><span>Buy phase over. Nothing cast yet.</span></li>';
+ let r='';if(st.lock){const L=st.lock;r=st.shown?(()=>{const ok=L.read&&L.top===rd.out,abst=!L.read;
+  return`<p class="result${ok||abst&&rd.out==='none'?'':' bad'}">Locked at ${L.T.toFixed(1)}s: ${L.read?'Site '+L.top:'No read'}. Outcome: ${rd.out==='none'?'no plant':'Site '+rd.out}${rd.fake?' (opened with a fake)':''}. ${abst?'Abstained, so no call to grade.':ok?'Correct read.':'Missed read.'}</p>`})():`<p class="result">Locked at ${L.T.toFixed(1)}s: ${L.read?'Site '+L.top+' · '+fmt(L.p):'No read yet'}. Press Reveal.</p>`}
+ $('res').innerHTML=r;$('lock').disabled=!!st.lock;$('reveal').disabled=!st.lock||st.shown;
+ drawScore();drawMap();drawCurve()}
+
+function drawScore(){const tm=st.team;let reads=0,ok=0,abst=0,base=0,planted=0;const top=SITES.reduce((a,b)=>tm.prior[a]>=tm.prior[b]?a:b);
+ for(const rd of tm.rounds){const m=model(tm,rd,20);if(rd.out!=='none'){planted++;if(rd.out===top)base++}
+  if(!m.read){abst++;continue}reads++;if(m.top===rd.out)ok++}
+ $('score').innerHTML=`<div class="stat"><span>Reads that were right</span><b>${ok}/${reads}</b></div><div class="stat"><span>Rounds with no read</span><b>${abst}</b></div><div class="stat"><span>Guessing their usual site</span><b>${base}/${planted}</b></div>`}
+
+function setTeam(id){st.team=TEAMS.find(t=>t.id===id);st.ri=0;st.T=0;st.lock=null;st.shown=false;st.tell=null;stop();drawSide();drawTells();drawReplay()}
+function setRound(i){st.ri=i;st.T=0;st.lock=null;st.shown=false;stop();drawReplay()}
+function stop(){if(st.playing){clearInterval(st.playing);st.playing=null}$('play').textContent='Play'}
+sel.addEventListener('change',e=>setTeam(e.target.value));
+$('t').addEventListener('input',e=>{st.T=+e.target.value;drawReplay()});
+$('rounds').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)setRound(+b.dataset.r)});
+$('play').addEventListener('click',()=>{if(st.playing)return stop();if(st.T>=35)st.T=0;$('play').textContent='Pause';
+ st.playing=setInterval(()=>{st.T=Math.min(35,st.T+.5);drawReplay();if(st.T>=35)stop()},matchMedia('(prefers-reduced-motion: reduce)').matches?40:140)});
+$('lock').addEventListener('click',()=>{const m=model(st.team,st.team.rounds[st.ri],st.T);st.lock={T:st.T,read:m.read,top:m.top,p:m.p[m.top]};stop();drawReplay()});
+$('reveal').addEventListener('click',()=>{st.shown=true;st.done[st.team.id+st.ri]=1;stop();drawReplay()});
+const tellAct=e=>{const mk=e.target.closest('[data-m]'),c=e.target.closest('.tell');if(!c)return;const i=+c.dataset.i;
+ if(mk){openMiss(i);return}st.tell=st.tell===i?null:i;drawTells();drawMap()};
+$('tells').addEventListener('click',tellAct);
+$('tells').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tellAct(e)}});
+
+const dlg=$('dlg');
+function openDlg(t,body,foot){$('dlgT').textContent=t;$('dlgB').innerHTML=body;$('dlgF').innerHTML=foot||'';try{dlg.showModal()}catch(_){dlg.setAttribute('open','')}}
+$('dlgX').addEventListener('click',()=>dlg.close());
+function openMiss(i){const t=st.team.tells[i];openDlg(`${t.name}: ${t.fired-t.hits} misses`,`<p class="muted" style="margin-top:8px">Rounds where the tell fired and ${st.team.name} did not hit ${t.site}. Check these before telling your IGL to rotate.</p><ul>${t.miss.map(m=>`<li>${m}</li>`).join('')}</ul><p class="note">Sample rounds.</p>`)}
+function brief(){const tm=st.team,top=SITES.reduce((a,b)=>tm.prior[a]>=tm.prior[b]?a:b),rt=readTime(tm);
+ return`# FIRST READ brief: ${tm.name} (sample) on Demo map
+
+## Facts
+- Held-out attack rounds: ${tm.rounds.length*7}
+- Usual split if they plant: A ${fmt(tm.prior.A)} · B ${fmt(tm.prior.B)} · C ${fmt(tm.prior.C)}
+- Rounds that end without a plant: ${fmt(tm.np)}
+- Pacing: ${tm.badge[0]}. ${rt==null?'No reliable read inside 35s.':'Read time about '+rt+'s.'}
+
+## Validated tells
+${tm.tells.map(t=>`- ${t.name} (${t.when}): ${t.hits}/${t.fired} went ${t.site}, normal ${fmt(t.base)}, 95% interval ${t.ci} pts. Misses: ${t.miss.join('; ')}`).join('\n')}
+
+## Unreadable phases
+- 0–${rt==null?35:rt}s: defaults are symmetric. Do not stack early on ${top}.
+
+## Rounds to watch
+${tm.tells.flatMap(t=>t.miss.slice(0,1)).map(m=>'- '+m).join('\n')}
+`}
+$('exp').addEventListener('click',()=>{const txt=brief();const pre=document.createElement('pre');pre.textContent=txt;
+ openDlg('1-page brief','', '<button type="button" class="btn-l" id="cp">Copy Markdown</button>');$('dlgB').appendChild(pre);
+ $('cp').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(txt);e.target.textContent='Copied'}catch(_){e.target.textContent='Select the text to copy'}})});
+
+setTeam('halcyon');st.T=16;st.ri=1;drawReplay();
+}
+</script>
+</body>
+</html>

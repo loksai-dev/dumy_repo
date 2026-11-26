@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FIRST READ</title>
+<meta name="description" content="Pre-match anti-strat for VALORANT coaches. Know when the read is real.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE an editorial studio page for a serious coaching tool: quiet, exact, one glowing idea
+   IDEA a restoration study: the round is the object, and the read appears like a copper seam of light
+   PICTURE a live 3D tactical slab: lanes, three sites, utility appearing, a copper lane that lights when the read is real
+   COLOUR Charcoal #242329 ground, Mist #8ECFD4 for structure, Copper #DF855D only for the read and actions
+   TYPE Instrument Serif display (roman + italic) + Inter text
+   LAYOUT laptop: headline left over a full-bleed 3D scene; phone: headline, scene, actions, then stacked sections */
+:root{color-scheme:dark;--bg:#242329;--deep:#1C1B20;--card:#2B2A31;--line:#3A3941;--ink:#ECEAE6;--ink2:#B3B0AA;--ink3:#86837E;--mist:#8ECFD4;--copper:#DF855D;--serif:'Instrument Serif',Georgia,serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Inter',Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;line-height:1.02;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(56px,8.4vw,128px)}
+h2{font-size:clamp(40px,5vw,72px)}
+h3{font-size:30px;line-height:1.1}
+em{font-style:italic;color:var(--mist)}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,20px)}
+.lbl{font-size:12px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3)}
+.rule{border:0;border-top:1px solid var(--line);margin:0}
+.nav{position:fixed;inset:0 0 auto;z-index:10;transition:background .4s,border-color .4s;border-bottom:1px solid transparent}
+.nav.solid{background:rgba(36,35,41,.86);backdrop-filter:blur(12px);border-color:var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:32px;min-height:72px}
+.brand{font-size:14px;font-weight:600;letter-spacing:.2em;display:flex;gap:10px;align-items:center}
+.brand i{width:9px;height:9px;border-radius:50%;background:var(--copper);box-shadow:0 0 12px var(--copper)}
+.nav nav{display:flex;gap:28px;margin-left:auto}
+.nav nav a{font-size:14px;color:var(--ink2);transition:color .2s}
+.nav nav a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;font-size:15px;font-weight:500;border:1px solid var(--line);color:var(--ink);transition:transform .25s,background .25s,border-color .25s;white-space:nowrap}
+.btn:hover{border-color:var(--ink3);transform:translateY(-1px)}
+.btn.cu{background:var(--copper);border-color:var(--copper);color:#231915}
+.btn.cu:hover{background:#E89571}
+.btn:focus-visible,a:focus-visible{outline:2px solid var(--mist);outline-offset:3px}
+.hero{position:relative;min-height:min(100svh,980px);display:grid;align-items:end;overflow:hidden;isolation:isolate}
+#scene{position:absolute;inset:0;z-index:-1}
+#scene canvas{display:block;width:100%;height:100%}
+#tags{position:absolute;inset:0;pointer-events:none;z-index:1}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(36,35,41,.92) 0%,rgba(36,35,41,.55) 38%,rgba(36,35,41,0) 62%),linear-gradient(0deg,var(--bg) 0%,rgba(36,35,41,0) 24%)}
+.hero .wrap{width:100%;padding-block:140px 72px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:end}
+.hero .copy{max-width:640px}
+.hero .lede{font-size:clamp(17px,1.4vw,19px);color:var(--ink2);max-width:46ch;margin-top:28px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:36px}
+.hud{width:300px;border:1px solid var(--line);border-radius:18px;background:rgba(28,27,32,.72);backdrop-filter:blur(10px);padding:20px}
+.hud .top{display:flex;justify-content:space-between;align-items:baseline}
+.hud .clk{font:500 30px/1 'Inter',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.hud .state{font-family:var(--serif);font-size:30px;line-height:1.05;margin-top:14px;transition:color .4s}
+.hud .state.on{color:var(--copper)}
+.hud .sub{font-size:13px;color:var(--ink3);margin-top:6px}
+.hud .track{height:2px;background:var(--line);margin-top:18px;position:relative}
+.hud .track i{position:absolute;inset:0 auto 0 0;background:var(--mist);width:0}
+.hud .track b{position:absolute;top:-4px;width:1px;height:10px;background:var(--copper)}
+.tag{position:absolute;transform:translate(-50%,-140%);font-size:12px;letter-spacing:.16em;color:var(--ink2);pointer-events:none;white-space:nowrap;transition:color .4s}
+.tag.on{color:var(--copper)}
+.band{padding-block:clamp(72px,10vw,140px)}
+.deep{background:var(--deep)}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,96px);align-items:start}
+.split p.big{font-size:clamp(18px,1.5vw,21px);color:var(--ink2);line-height:1.6}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:64px;border-top:1px solid var(--line)}
+.trio div{padding:32px 32px 0 0}
+.trio div+div{padding-left:32px;border-left:1px solid var(--line)}
+.trio .n{font-family:var(--serif);font-size:44px;color:var(--mist);line-height:1}
+.trio h3{margin:20px 0 12px;font-size:28px}
+.trio p{color:var(--ink2);font-size:16px}
+.head2{display:flex;justify-content:space-between;align-items:end;gap:32px;flex-wrap:wrap;margin-bottom:56px}
+.head2 p{color:var(--ink2);max-width:44ch}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;perspective:1400px}
+.shot{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:18px;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.7,.2,1),border-color .4s;will-change:transform}
+.shot:hover{border-color:#4A4952}
+.shot .lbl{display:flex;justify-content:space-between}
+.shot h3{font-size:28px}
+.fig{font-family:var(--serif);font-size:64px;line-height:1}
+.fig small{font-family:'Inter',sans-serif;font-size:14px;color:var(--ink2);margin-left:8px}
+.meta{display:flex;justify-content:space-between;font-size:14px;color:var(--ink2);border-top:1px solid var(--line);padding-top:14px}
+.read{background:var(--copper);border-color:var(--copper);color:#231915}
+.read .lbl,.read .meta{color:#5A2E1C;border-color:rgba(35,25,21,.2)}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:20px minmax(0,1fr) 40px;gap:12px;align-items:center;font-size:14px}
+.bar span{height:4px;border-radius:2px;background:rgba(35,25,21,.18);overflow:hidden}
+.bar span i{display:block;height:100%;background:#231915}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.curve{height:120px}
+.curve svg{width:100%;height:100%;display:block}
+.note{font-size:13px;color:var(--ink3);margin-top:20px}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:72px;position:relative}
+.flow::before{content:"";position:absolute;top:7px;left:0;right:0;height:1px;background:var(--line)}
+.flow div{position:relative;padding-right:24px}
+.flow div::before{content:"";display:block;width:15px;height:15px;border-radius:50%;background:var(--bg);border:1px solid var(--mist);margin-bottom:28px}
+.flow div.hot::before{background:var(--copper);border-color:var(--copper);box-shadow:0 0 18px var(--copper)}
+.flow h3{font-size:26px;margin-bottom:10px}
+.flow p{font-size:15px;color:var(--ink2)}
+.quote{font-family:var(--serif);font-size:clamp(44px,6.4vw,96px);line-height:1;max-width:14ch;letter-spacing:-.015em}
+.rules{margin-top:8px}
+.rules div{display:grid;grid-template-columns:minmax(0,16ch) minmax(0,1fr);gap:24px;padding:22px 0;border-bottom:1px solid var(--line)}
+.rules b{font-weight:500}
+.rules span{color:var(--ink2)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:500;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);padding:0 16px 16px 0;border-bottom:1px solid var(--line)}
+td{padding:20px 16px 20px 0;border-bottom:1px solid var(--line);color:var(--ink2);vertical-align:top}
+td:first-child{color:var(--ink)}
+tr.us td{color:var(--ink)}
+tr.us td:first-child{color:var(--copper);font-family:var(--serif);font-size:22px}
+.scroll{overflow-x:auto}
+.cta{text-align:center;display:grid;justify-items:center;gap:28px}
+.cta h2{max-width:16ch}
+footer{border-top:1px solid var(--line)}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;padding-block:36px;font-size:14px;color:var(--ink3)}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.nogl #scene{background:radial-gradient(60% 60% at 70% 45%,rgba(142,207,212,.14),transparent 70%),radial-gradient(30% 30% at 74% 40%,rgba(223,133,93,.18),transparent 70%)}
+@media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:48px}.flow::before{display:none}.shots{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.shots .shot:last-child{grid-column:1/-1}}
+@media(max-width:760px){.nav nav{display:none}.hero{display:flex;flex-direction:column;min-height:0}.hero::after{display:none}.hero .wrap{grid-template-columns:minmax(0,1fr);padding-block:112px 8px}#scene{position:relative;inset:auto;order:2;height:clamp(460px,128vw,580px);margin-top:-24px;z-index:0}.hud{position:absolute;left:20px;right:20px;bottom:16px;width:auto;z-index:2;padding:16px}.hud .state{font-size:26px;margin-top:8px}.hud .clk{font-size:24px}.trio,.shots{grid-template-columns:minmax(0,1fr)}.shots .shot:last-child{grid-column:auto}.trio div,.trio div+div{padding:28px 0;border-left:0;border-bottom:1px solid var(--line)}.rules div{grid-template-columns:minmax(0,1fr);gap:6px}}
+@media(max-width:520px){.flow{grid-template-columns:minmax(0,1fr)}table{font-size:13px}td{padding:14px 10px 14px 0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}.shot{transition:none}}
+</style>
+</head>
+<body>
+<header class="nav" id="nav"><div class="wrap">
+<a class="brand" href="#top"><i></i>FIRST READ</a>
+<nav aria-label="Sections"><a href="#problem">Problem</a><a href="#product">Product</a><a href="#how">How it works</a><a href="#proof">Proof</a></nav>
+<a class="btn cu" href="app.html">Open the war room</a>
+</div></header>
+
+<main id="top">
+<section class="hero">
+<div id="scene" aria-hidden="true"><div id="tags"></div></div>
+<div class="wrap">
+<div class="copy">
+<p class="lbl">Scouting study · VALORANT</p>
+<h1 style="margin-top:24px">Know when<br>the read is <em>real.</em></h1>
+<p class="lede">Pre-match anti-strat for VALORANT coaches. FIRST READ finds the early-round tells that really give away a site, shows how early they appear, and says “No read yet” when the evidence isn’t there.</p>
+<div class="ctas"><a class="btn cu" href="app.html">Open the war room</a><a class="btn" href="#how">How it works</a></div>
+</div>
+<aside class="hud" aria-live="off">
+<div class="top"><span class="lbl">Round clock</span><span class="lbl">Illustrative</span></div>
+<div class="clk" id="clk" style="margin-top:12px">0:00.0</div>
+<div class="state" id="state">No read yet</div>
+<div class="sub" id="sub">Defaults look the same on every lane.</div>
+<div class="track"><i id="trk"></i><b style="left:42.8%"></b></div>
+</aside>
+</div>
+</section>
+
+<section class="band" id="problem"><div class="wrap">
+<div class="split reveal">
+<div><p class="lbl">The problem</p><h2 style="margin-top:20px">Stat sites tell you where. <em>Not when.</em></h2></div>
+<p class="big">Coaches already know an opponent’s site split. What they can’t see quickly is which early utility actually predicts the hit, and which is a default or a fake. Scrubbing VODs by hand is slow and remembers the vivid rounds best.</p>
+</div>
+<div class="trio reveal">
+<div><span class="n">i.</span><h3>Averages, not timing</h3><p>A site split says nothing about when in the round it becomes predictable.</p></div>
+<div><span class="n">ii.</span><h3>Bias in the film room</h3><p>Hand-picked rounds make weak tells look strong.</p></div>
+<div><span class="n">iii.</span><h3>Fakes cost rounds</h3><p>A tell is only useful if you can see the times it failed.</p></div>
+</div>
+</div></section>
+
+<section class="band deep" id="product"><div class="wrap">
+<div class="head2 reveal"><div><p class="lbl">The product</p><h2 style="margin-top:20px">One war room. <em>Three answers.</em></h2></div><p>Pick the opponent and the map. FIRST READ shows what leaks, when it leaks, and when it doesn’t. <a href="app.html" style="color:var(--copper);text-decoration:underline;text-underline-offset:3px">Try the war room</a></p></div>
+<div class="shots" id="shots">
+<article class="shot reveal">
+<div class="lbl"><span>Tell card</span><span>A Main · before 15s</span></div>
+<h3>Smoke + recon into A Main</h3>
+<div class="fig">9/12<small>went A</small></div>
+<div class="meta"><span>Normal A rate 38%</span><span>Show 3 misses</span></div>
+</article>
+<article class="shot read reveal">
+<div class="lbl"><span>Blind replay</span><span>Locked at 16.0s</span></div>
+<h3>Read: C site</h3>
+<div class="bars">
+<div class="bar"><b>A</b><span><i style="width:7%"></i></span><em>7%</em></div>
+<div class="bar"><b>B</b><span><i style="width:5%"></i></span><em>5%</em></div>
+<div class="bar"><b>C</b><span><i style="width:88%"></i></span><em>88%</em></div>
+</div>
+<div class="meta"><span>Outcome: C site</span><span>Correct</span></div>
+</article>
+<article class="shot reveal">
+<div class="lbl"><span>Pacing badge</span><span>Readability</span></div>
+<h3>Early-commit team</h3>
+<div class="curve"><svg viewBox="0 0 300 120" preserveAspectRatio="none" aria-label="Readability rising after about 15 seconds"><line x1="0" y1="96" x2="300" y2="96" stroke="#3A3941"/><line x1="0" y1="80" x2="300" y2="80" stroke="#86837E" stroke-dasharray="3 5"/><path d="M0 96 C60 96 90 94 120 86 S200 40 300 18" fill="none" stroke="#8ECFD4" stroke-width="2"/><circle cx="128" cy="80" r="4" fill="#DF855D"/></svg></div>
+<div class="meta"><span>Reads by about 15s</span><span>React to the tell</span></div>
+</article>
+</div>
+<p class="note">Interface preview with sample figures.</p>
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+<div class="head2 reveal"><div><p class="lbl">How it works</p><h2 style="margin-top:20px">Only the past <em>goes in.</em></h2></div><p>Built on the official GRID data supplied for the hackathon. At every second of the round, the model sees only what had already happened.</p></div>
+<div class="flow reveal">
+<div><h3>GRID feeds</h3><p>Series events and ability supplements: where each ability was cast from and aimed.</p></div>
+<div><h3>Time cut</h3><p>The clock starts at the freeze-time end. Nothing after t reaches a feature.</p></div>
+<div><h3>Features</h3><p>Utility by lane and time bucket, smoke and recon pairs, first contact, comps.</p></div>
+<div class="hot"><h3>Calibrated model</h3><p>League model plus a team layer that shrinks when rounds are few. It abstains when unsure.</p></div>
+<div><h3>War room</h3><p>Precomputed results, served as static files. Fast and steady.</p></div>
+</div>
+</div></section>
+
+<section class="band deep" id="proof"><div class="wrap split">
+<div class="reveal"><p class="lbl">Proof</p><p class="quote" style="margin-top:24px">It knows when to say <em>“No read yet.”</em></p></div>
+<div class="reveal">
+<p class="big" style="color:var(--ink2);font-size:clamp(18px,1.5vw,21px)">Every rule below is a test. Rounds it abstains on still count against its score, so silence can’t flatter the numbers.</p>
+<div class="rules" style="margin-top:28px">
+<div><b>Time-ordered splits</b><span>Train on earlier series, test on later ones. Never one series on both sides.</span></div>
+<div><b>No future events</b><span>Change anything after t, and the prediction must not move.</span></div>
+<div><b>A real baseline</b><span>It must beat the opponent’s own site split on that map.</span></div>
+<div><b>Failures shown</b><span>Every tell lists the rounds where it was wrong.</span></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="prior"><div class="wrap split">
+<div class="reveal"><p class="lbl">Prior art</p><h2 style="margin-top:20px">What exists, and <em>what’s new.</em></h2></div>
+<div class="scroll reveal"><table>
+<thead><tr><th>Work</th><th>What it does</th><th>What it doesn’t</th></tr></thead>
+<tbody>
+<tr><td>Stat sites and 2D replays</td><td>Site splits, heatmaps, replays</td><td>No in-round prediction</td></tr>
+<tr><td>VALORANT Scout</td><td>Operator first contact, held-out reveal</td><td>Not site; no time curve</td></tr>
+<tr><td>cs2-meta-engine</td><td>CS2 defaults at a fixed 0:20</td><td>One cutoff; not calibrated</td></tr>
+<tr class="us"><td>FIRST READ</td><td>A calibrated site read at every second, 0–35s</td><td>Guess when evidence is weak</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band deep" id="cta"><div class="wrap cta reveal">
+<p class="lbl">Cloud9 x JetBrains · Sky’s the Limit 2026 · Category 1</p>
+<h2>Static heatmaps show the past. <em>This shows the moment.</em></h2>
+<div class="ctas" style="justify-content:center;margin-top:0"><a class="btn cu" href="app.html">Open the war room</a><a class="btn" href="https://www.youtube.com/" rel="noopener">Watch the 3-minute demo</a><a class="btn" href="https://github.com/loksai-codes" rel="noopener">View on GitHub</a></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+<span>FIRST READ · Built with PyCharm, DataGrip and Junie</span>
+<span>Not affiliated with Riot Games. Figures on this page are illustrative.</span>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const nav=document.getElementById('nav');
+const onScroll=()=>nav.classList.toggle('solid',scrollY>40);addEventListener('scroll',onScroll,{passive:true});onScroll();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.reveal').forEach((el,i)=>{el.style.transitionDelay=(i%3)*90+'ms';io.observe(el)});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const shots=document.querySelectorAll('.shot');
+if(!reduce&&matchMedia('(hover:hover)').matches)shots.forEach(s=>{
+ s.addEventListener('pointermove',e=>{const r=s.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;s.style.transform=`rotateY(${x*8}deg) rotateX(${-y*8}deg) translateZ(8px)`});
+ s.addEventListener('pointerleave',()=>{s.style.transform=''})});
+
+const host=document.getElementById('scene'),tagsEl=document.getElementById('tags');
+const clk=document.getElementById('clk'),stateEl=document.getElementById('state'),subEl=document.getElementById('sub'),trk=document.getElementById('trk');
+let gl=null;try{gl=window.THREE&&document.createElement('canvas').getContext('webgl')}catch(_){gl=null}
+if(!gl){document.body.classList.add('nogl');stateEl.textContent='Read: C site';stateEl.classList.add('on');subEl.textContent='Locked at 16s, before the plant.';clk.textContent='0:16.0'}
+else{
+const T3=THREE,MIST=0x8ECFD4,COP=0xDF855D,CH=0x242329;
+const renderer=new T3.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(CH,0);
+host.appendChild(renderer.domElement);
+const scene=new T3.Scene();scene.fog=new T3.Fog(CH,16,34);
+const cam=new T3.PerspectiveCamera(34,1,.1,100);
+const root=new T3.Group();scene.add(root);
+scene.add(new T3.AmbientLight(0xffffff,.42));
+const key=new T3.DirectionalLight(0xdfe9ff,.75);key.position.set(-6,10,6);scene.add(key);
+const glow=new T3.PointLight(COP,0,9,2);glow.position.set(3.2,1.4,-2.2);scene.add(glow);
+
+const slab=new T3.Mesh(new T3.BoxGeometry(10.4,.5,7.6),new T3.MeshStandardMaterial({color:0x2E2D34,roughness:.85,metalness:.05}));slab.position.y=-.25;root.add(slab);
+const edge=(g,c,o)=>new T3.LineSegments(new T3.EdgesGeometry(g),new T3.LineBasicMaterial({color:c,transparent:true,opacity:o}));
+const se=edge(slab.geometry,MIST,.35);se.position.copy(slab.position);root.add(se);
+const grid=new T3.GridHelper(10.4,26,MIST,MIST);grid.material.transparent=true;grid.material.opacity=.06;grid.position.y=.005;root.add(grid);
+
+const SITES={A:[-3.3,-2.3],B:[0,-2.55],C:[3.3,-2.3]},siteMesh={};
+for(const k in SITES){const g=new T3.BoxGeometry(2.3,.36,1.6),m=new T3.Mesh(g,new T3.MeshStandardMaterial({color:0x34333B,roughness:.7,emissive:COP,emissiveIntensity:0}));
+ m.position.set(SITES[k][0],.18,SITES[k][1]);root.add(m);const e=edge(g,MIST,.55);e.position.copy(m.position);root.add(e);siteMesh[k]={m,e}}
+const spawn=new T3.Mesh(new T3.BoxGeometry(2.2,.14,.9),new T3.MeshStandardMaterial({color:0x34333B}));spawn.position.set(0,.07,3.1);root.add(spawn);
+const sp2=edge(spawn.geometry,MIST,.35);sp2.position.copy(spawn.position);root.add(sp2);
+
+const V=(x,z)=>new T3.Vector3(x,.06,z);
+const LANES={A:[V(-.7,2.8),V(-2.6,2.1),V(-3.3,.6),V(-3.3,-1.5)],M:[V(0,2.7),V(0,.8),V(0,-1.7)],C:[V(.7,2.8),V(2.6,2.1),V(3.3,.6),V(3.3,-1.5)]};
+const curves={};
+for(const k in LANES){const c=new T3.CatmullRomCurve3(LANES[k]);curves[k]=c;
+ const t=new T3.Mesh(new T3.TubeGeometry(c,80,.42,10,false),new T3.MeshStandardMaterial({color:0x2A2930,roughness:.95}));t.scale.y=.08;root.add(t);
+ const pts=c.getPoints(80);const lg=new T3.BufferGeometry().setFromPoints(pts.map(p=>p.clone().setY(.07)));
+ root.add(new T3.Line(lg,new T3.LineDashedMaterial({color:MIST,dashSize:.14,gapSize:.16,transparent:true,opacity:.45})).computeLineDistances())}
+const readTube=new T3.Mesh(new T3.TubeGeometry(curves.C,120,.07,8,false),new T3.MeshBasicMaterial({color:COP}));readTube.position.y=.06;root.add(readTube);
+const readCount=readTube.geometry.index.count;readTube.geometry.setDrawRange(0,0);
+const halo=new T3.Mesh(new T3.TubeGeometry(curves.C,120,.2,8,false),new T3.MeshBasicMaterial({color:COP,transparent:true,opacity:.18,depthWrite:false}));halo.position.y=.06;root.add(halo);halo.geometry.setDrawRange(0,0);
+
+const EV=[{t:2.5,l:'A',f:.25,k:'r'},{t:3.5,l:'C',f:.25,k:'r'},{t:6,l:'M',f:.42,k:'s'},{t:8,l:'A',f:.45,k:'s'},{t:12,l:'C',f:.72,k:'s'},{t:12.8,l:'C',f:.66,k:'r'},{t:14.5,l:'C',f:.82,k:'f'},{t:17,l:'C',f:.92,k:'k'}];
+const geoS=new T3.SphereGeometry(.34,24,16),geoR=new T3.OctahedronGeometry(.2),geoF=new T3.TetrahedronGeometry(.18),geoK=new T3.IcosahedronGeometry(.14);
+const evM=EV.map(e=>{const g=e.k==='s'?geoS:e.k==='r'?geoR:e.k==='f'?geoF:geoK,isC=e.l==='C'&&e.t>11;
+ const m=new T3.Mesh(g,new T3.MeshStandardMaterial({color:isC?COP:MIST,emissive:isC?COP:MIST,emissiveIntensity:isC?.55:.25,transparent:true,opacity:e.k==='s'?.42:.95,roughness:.4}));
+ const p=curves[e.l].getPoint(e.f);m.position.set(p.x,e.k==='s'?.32:.55,p.z);m.scale.setScalar(.001);root.add(m);return{e,m,base:m.position.y}});
+const ring=new T3.Mesh(new T3.TorusGeometry(.42,.035,10,48),new T3.MeshBasicMaterial({color:COP,transparent:true,opacity:0}));ring.rotation.x=Math.PI/2;ring.position.set(SITES.C[0],.4,SITES.C[1]);root.add(ring);
+const dot=new T3.Mesh(new T3.SphereGeometry(.12,16,12),new T3.MeshBasicMaterial({color:COP}));dot.position.set(SITES.C[0],.42,SITES.C[1]);dot.scale.setScalar(.001);root.add(dot);
+
+const tagDefs=[['A','A site',SITES.A,.7],['B','B site',SITES.B,.7],['C','C site',SITES.C,.7]];
+tagsEl.innerHTML=tagDefs.map(d=>`<span class="tag" id="tg${d[0]}">${d[1]}</span>`).join('');
+const tags=tagDefs.map(d=>({el:document.getElementById('tg'+d[0]),v:new T3.Vector3(d[2][0],d[3],d[2][1]),k:d[0]}));
+
+let W=1,H=1;
+const size=()=>{W=host.clientWidth;H=host.clientHeight;renderer.setSize(W,H,false);cam.aspect=W/H;narrow=W<760;cam.fov=narrow?42:32;cam.updateProjectionMatrix();root.position.x=narrow?0:W>1100?2.7:1.9;root.position.z=narrow?.9:0};let narrow=false;
+const ro=new ResizeObserver(size);ro.observe(host);size();
+
+let mx=0,my=0,tx=0,ty=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
+const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+const fmt=s=>`0:${s<10?'0':''}${s.toFixed(1)}`;
+let lastState='';
+const LOOP=15,READ=15,PLANT=24;
+function frame(ms){
+ const el=reduce?16/35*LOOP:(ms/1000)%LOOP,t=el/LOOP*35;
+ tx+=(mx-tx)*.05;ty+=(my-ty)*.05;
+ const sc=Math.min(1,scrollY/Math.max(1,host.clientHeight));
+ const zb=narrow?13.5:13,yb=narrow?11.5:9.6;cam.position.set(Math.sin(tx*.5)*3,yb-sc*2.4+ty*1.2,zb+sc*1.5);cam.lookAt(narrow?0:.6,narrow?-2.6:-.6,narrow?1.4:0);
+ root.rotation.y=-.32+tx*.22+(reduce?0:Math.sin(ms/6000)*.05);
+ for(const o of evM){const a=ease((t-o.e.t)/.6),fade=t>PLANT+6?ease((PLANT+9-t)/3):1;o.m.scale.setScalar(Math.max(.001,a*fade));o.m.position.y=o.base+Math.sin(ms/700+o.e.t)*.04;o.m.rotation.y=ms/1600}
+ const rp=ease((t-READ)/(PLANT-READ)),fade=t>PLANT+6?ease((PLANT+9-t)/3):1,rv=rp*fade;
+ const n=Math.floor(readCount*rv/6)*6;readTube.geometry.setDrawRange(0,n);halo.geometry.setDrawRange(0,n);
+ const on=t>=READ&&t<PLANT+8;glow.intensity=on?1.6*rv:0;
+ siteMesh.C.m.material.emissiveIntensity=on?.28*rv:0;siteMesh.C.e.material.color.setHex(on?COP:MIST);
+ const pl=ease((t-PLANT)/.8)*fade;dot.scale.setScalar(Math.max(.001,pl));ring.material.opacity=pl*(.9-((ms/1000)%1.2)/1.6);ring.scale.setScalar(1+((ms/1000)%1.2)*.9);
+ renderer.render(scene,cam);
+ for(const g of tags){const p=g.v.clone();root.localToWorld(p);p.project(cam);g.el.style.left=((p.x+1)/2*W)+'px';g.el.style.top=((1-p.y)/2*H)+'px';g.el.classList.toggle('on',g.k==='C'&&on)}
+ clk.textContent=fmt(t);trk.style.width=(t/35*100)+'%';
+ const s=t<READ?'wait':t<PLANT?'read':'plant';
+ if(s!==lastState){lastState=s;stateEl.classList.toggle('on',s!=='wait');
+  stateEl.textContent=s==='wait'?'No read yet':s==='read'?'Read: C site':'Planted on C';
+  subEl.textContent=s==='wait'?'Defaults look the same on every lane.':s==='read'?'Smoke and recon committed to C Long.':'The read held. Locked before the plant.'}
+ if(!reduce)requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}
+}
+</script>
+</body>
+</html>
